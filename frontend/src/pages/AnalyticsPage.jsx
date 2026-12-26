@@ -1,0 +1,10 @@
+import { Activity, Check, ClipboardList } from "lucide-react";
+import { fmt, pct, useAdminData, LoadError, LoadingBlock, MetricCard, PanelHeading, EmptyInline } from "../components/adminShared";
+
+export default function Analytics() {
+  const d = useAdminData();
+  if (d.loading) return <LoadingBlock/>;
+  const maxType = Math.max(...d.types.map((t)=>Number(t.nb)||0),1);
+  return <div className="section-view">{d.error && <LoadError message={d.error}/>}<section className="metrics-grid"><MetricCard label="Total signalements" value={fmt(d.stats?.total)} detail="Toutes périodes confondues" icon={ClipboardList} tone="green"/><MetricCard label="Taux de traitement" value={pct(d.stats?.pct_traites)} detail="Part des dossiers clôturés" icon={Check} tone="mint"/><MetricCard label="Délai moyen d’enlèvement" value={d.stats?.delai_moyen == null ? "—" : `${d.stats.delai_moyen} jours`} detail="Dossiers avec délai renseigné" icon={Activity} tone="amber"/></section><div className="analytics-grid"><article className="panel"><PanelHeading title="Répartition par type de déchet" subtitle="Agrégation fournie par l’API"/>{d.types.length ? <div className="analytics-bars">{d.types.map((t,i)=><div className="analytics-bar-row" key={t.libelle}><span>{t.libelle}</span><div><i className={`analytics-fill fill-${i%5}`} style={{width:`${Number(t.nb)/maxType*100}%`}}/></div><strong>{fmt(t.nb)}</strong></div>)}</div>:<EmptyInline text="Pas encore de données par type."/>}</article><article className="panel"><PanelHeading title="Historique mensuel" subtitle="Évolution du nombre de dépôts"/>{d.months.length ? <div className="month-table">{d.months.map((m)=><div key={m.mois}><span>{new Intl.DateTimeFormat("fr-FR",{month:"long",year:"numeric"}).format(new Date(`${m.mois}-01T00:00:00`))}</span><strong>{fmt(m.nb)}</strong><small>{m.delai_moyen == null ? "Délai non renseigné":`${m.delai_moyen} j en moyenne`}</small></div>)}</div>:<EmptyInline text="Pas encore de données mensuelles."/>}</article></div></div>;
+}
+
